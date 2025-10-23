@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>list</title>
+    <!-- <link rel="stylesheet" href="../css/list.css"> -->
+    <style>
+            * {
+        margin: 0;
+        padding: 0;
+        outline: none;
+        box-sizing: border-box;
+        font-family: Arial, Helvetica, sans-serif;
+        }
+        body {
+        background: #fffccc;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        height: 100vh; 
+        }
+        .container {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        width: 100%;
+        margin: 20px auto;
+        padding: 20px;
+        }
+        .container form {
+        width: 50%;
+        display: flex;
+        justify-content: center;
+        gap: 30px;
+        align-items: center;
+        background-color: #656faf;
+        border-radius: 6px;
+        padding: 20px;
+        }
+        .input {
+        width: 40%;
+        padding: 5px;
+        border-radius: 5px;
+        margin-right: 5px;
+        border: 2px white solid;
+        overflow-x: auto;
+        }
+        .add {
+        width: 20%;
+        background-color: tomato;
+        border-radius: 8px;
+        border: red;
+        padding: 10px;
+        color: white;
+        cursor: pointer;
+        text-align: center;
+        text-transform: capitalize;
+        }
+        .container .tasks {
+        display: flex;
+        flex-direction: column;
+        width: 70%;
+        gap: 30px;
+        padding: 20px;
+        border-radius: 6px;
+        margin-top: 20px;
+        height: 200px;
+        background-color: #4444;
+        overflow: auto;
+        caret-color: transparent;
+        }
+        .bnt{
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 300px;
+        }
+        .container .display {
+        margin-top: 30px;
+        padding: 20px;
+        background-color: rgb(220, 6, 159);
+        font-size: 20px;
+        border-radius: 20px;
+        color: white;
+        cursor: pointer;
+        caret-color: transparent;
+        visibility: hidden;
+        }
+        .checkbox{
+            cursor: pointer;
+            border-radius: 10px;
+            padding: 10px;
+            width: 20%;
+            color: white;
+            background-color: #09d71d;
+            text-align: center;
+            
+            
+        }
+        .endTask{
+            background-color: #6ad26a;
+        }
+        .result{
+            text-transform: capitalize;
+            font-size: 29px;
+            color: #0899ee;
+            animation: display-none 2s ease 4s 1 forwards;
+            margin-top: 20px;
+            text-align: center;
+        }
+        .error{
+            position: absolute;
+            bottom: 85%;
+            right: 48%;
+            background: red;
+            border-radius: 10px;
+            color: white;
+            text-align: center;
+            text-transform: capitalize;
+            padding: 15px;
+            display: none;
+            animation: display-none 1s ease 3s 1 forwards;
+        }
+        .error::before{
+            content: '';
+            border-color: #0899ee transparent transparent transparent;
+            border-width: 8px;
+            border-style: solid;
+            position: absolute;
+            top: 100%;
+            left:calc(50% - 4px);
+        }
+
+        @keyframes display-none {
+            0%{
+                opacity: 1;
+            }
+            25%{
+                opacity: 0.75;
+
+            }
+            50%{
+                opacity: 0.5;
+
+            }
+            75%{
+                opacity: 0.25;
+            }
+            100%{
+                opacity: 0;
+
+            }
+        }
+        ::selection {
+        background: #1254fc;
+        color: white;
+        }
+        @media (max-width: 600px) {
+        .container form {
+            width: 104%;
+        }
+        .container .tasks{
+            width: 100%;
+        }
+        .container .input{
+            width:40%;
+        }
+        .container .tasks .taskContainer{
+            width: 100%;
+            padding: 10px;
+            gap: 15px;
+        }
+        .del{
+            width: 20%;
+        }
+        .checkbox{
+            width: 42%;
+        }
+        .error{
+        top: 21%;
+        left: 11%;
+        width: 200px;
+        height: 45px;
+        }
+        
+        }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <form action="">
+        <input type="text" dir="auto" class="input high" />
+        <input type="submit" class="add" value="Add Task" />
+      </form>
+      <div class="tasks"></div>
+      <div class="bnt">
+        <div class="Report display">Report</div>
+        <div class="deleteAll display">Delete All</div>
+      </div>
+      <div class="text"></div>
+      <div class="ro">
+      <!-- <div class="error">please, enter your task </div> -->
+      </div>
+    </div>
+    <script>
+      let input = document.querySelector(".input");
+        let tasks = document.querySelector(".tasks");
+        let addTask = document.querySelector(".add");
+        let deleteAll = document.querySelector(".deleteAll");
+        let Repo = document.querySelector(".Report");
+        let text = document.querySelector(".text");
+      // =================================================================
+      // return data to list
+        if (localStorage.getItem("tasks")) {
+        tasks.innerHTML = localStorage.getItem("tasks");
+        displayDeleteAll();
+        displayrepo();
+        retrieveDeletebuts();
+        retrieveCheckbox();
+        }
+      // =================================================================
+        //focus input to add task
+        let highInput = document.querySelector(".high")
+        highInput.addEventListener("input",(e)=>{
+        let isarbic = /[\u0600-\u06FF]/.test(highInput.value[0])
+        highInput.style.textAlign = isarbic? "right" : "left";
+        })
+        // =================================================================
+        // start coding
+        addTask.addEventListener("click", function (event) {
+        event.preventDefault();
+
+        if (input.value.trim() === "") {
+            document.querySelector(".error").style.display="block";
+            setTimeout(() => {
+                document.querySelector(".error").style.display="none";
+            }, 3999);
+            return;
+        }
+        // =================================================================
+        // add taskContainer
+        let taskContainer = document.createElement("div");
+        taskContainer.className = "taskContainer";
+        taskContainer.style.cssText =
+            "display:flex;align-items:center; justify-content: space-between; padding: 20px;";
+
+        // add new task
+        let newTask = document.createElement("div");
+        newTask.textContent = input.value;
+        newTask.style.cssText =
+        "word-wrap: break-word; overflow-wrap: anywhere;caret-color: transparent; text-tra";
+        newTask.classList.add("input");
+        taskContainer.appendChild(newTask);
+        let isarbic = /[\u0600-\u06FF]/.test(newTask.textContent[0])
+        newTask.style.textAlign = isarbic? "right" : "left";
+        // add button(delete)
+        let del = document.createElement("button");
+        del.classList.add("add");
+        del.classList.add("del");
+        del.textContent = "Delete";
+        taskContainer.appendChild(del);
+        //add checkbox
+        let checkbox = document.createElement("div");
+        checkbox.className = "checkbox";
+        checkbox.textContent = "Make Done";
+        taskContainer.appendChild(checkbox);
+        // checkbox event
+        checkbox.addEventListener("click", (ch) => {
+            ch.currentTarget.parentElement.classList.toggle("endTask");
+            if (ch.currentTarget.parentElement.classList.contains("endTask")) {
+            checkbox.textContent = "Not Done";
+            newTask.style.textDecoration = "line-through";
+            } else {
+            checkbox.textContent = "Make Done";
+            newTask.style.textDecoration = "none";
+            }
+            saveTasks();
+        });
+        // delete event
+        del.addEventListener("click", (e) => {
+            e.currentTarget.parentElement.remove();
+            saveTasks(); // نحفظ بعد الحذف
+            displayDeleteAll();
+            displayrepo();
+        });
+
+        tasks.appendChild(taskContainer);
+
+        input.value = "";
+
+        // save After Adds
+        saveTasks();
+        displayDeleteAll();
+        displayrepo();
+        });
+        // =================================================================
+        //save tasks
+        function saveTasks() {
+        localStorage.setItem("tasks", tasks.innerHTML);
+        }
+      // =================================================================
+      // delete All
+      deleteAll.addEventListener("click", () => {
+        document.querySelectorAll(".taskContainer").forEach((element) => {
+          element.remove();
+          saveTasks();
+          displayDeleteAll();
+          displayrepo();
+        });
+      });
+      // display deleteAll
+      function displayDeleteAll() {
+        if (tasks.children.length == 0) {
+          deleteAll.style.visibility = "hidden";
+        } else {
+          deleteAll.style.visibility = "visible";
+        }
+      }
+      // =================================================================
+      // display Report
+        function displayrepo() {
+        if (tasks.children.length >= 2) {
+            Repo.style.visibility = "visible";
+        } else {
+            Repo.style.visibility = "hidden";
+        }
+        }
+      //evnet report
+        Repo.addEventListener("click", () => {
+        if (text.children.length < 1) {
+            let total = (
+            (document.querySelectorAll(".endTask").length /
+              document.querySelectorAll(".taskContainer").length) *
+            100
+                ).toFixed(2);
+            let con = document.createElement("div");
+            con.className = "result";
+            con.textContent = `you have completed : ${total}% of the tasks`;
+            text.appendChild(con);
+            setTimeout(() => {
+            con.remove();
+            }, 6000);
+        }
+      });
+      // =================================================================
+      // two funcation retrieve event for deletebuttons AND Make
+      // event deletebuttons
+        function retrieveDeletebuts() {
+        document.querySelectorAll(".del").forEach((del) => {
+            del.addEventListener("click", (e) => {
+            e.currentTarget.parentElement.remove();
+            displayDeleteAll();
+            displayrepo();
+            });
+        });
+        }
+      //event checkbox
+        function retrieveCheckbox() {
+        document.querySelectorAll(".checkbox").forEach((e) => {
+            e.addEventListener("click", (ev) => {
+            ev.currentTarget.parentElement.classList.toggle("endTask");
+            if (ev.currentTarget.parentElement.classList.contains("endTask")) {
+                ev.currentTarget.textContent = "Not Done";
+                ev.currentTarget.previousElementSibling.previousElementSibling.style.textDecoration =
+                "line-through";
+            } else {
+                ev.currentTarget.textContent = "Make Done";
+                ev.currentTarget.previousElementSibling.previousElementSibling.style.textDecoration =
+                "none";
+            }
+            saveTasks();
+            });
+        });
+        }
+    </script>
+  </body>
+</html>
